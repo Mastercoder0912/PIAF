@@ -42,6 +42,7 @@ src/
                  StopwatchDisplay, ...
   screens/       CalculatorScreen, PacerModeScreen (Locations / Live Pacer switch), LivePacerView
   display.ts     display-only rounding and distance formatting
+  effort/        Race Effort Calculator math (effort.ts: validation, row spacing, target and split times); no React
   adjust/        elevation-adjusted estimates: model.ts (grade rule), project.ts (one course), compare.ts (course to course)
   courses/       V2 Course Explorer logic (GPX parser, distance/elevation, position, profile, route colors) + data/<id>.json
   weather/       client (fetch, checks, 10-minute cache), geolocation helper, display formatting, shared types
@@ -55,6 +56,7 @@ tests/
   *.test.ts                    engine tests (Phase 1, Phase 3 helper)
   live/*.test.ts               stopwatch, session, comparison and formatting tests (Phase 4)
   ui/state.test.ts, ui/locations-state.test.ts   calculator and location logic
+  effort/*.test.ts, ui/effort.test.tsx   Race Effort Calculator math and screen
   ui/app.test.tsx, ui/pacer.test.tsx, ui/live.test.tsx   full-UI tests (jsdom + Testing Library)
   weather/*.test.ts, ui/weather.test.tsx, ui/useWeather.test.tsx   weather proxy, client and card
   secrets.test.ts              guards that the API key can't reach the browser bundle
@@ -79,6 +81,15 @@ Switch to **Explore a Course** with the buttons under the title. It is separate 
 Enter times you ran on an **old course** and see roughly what the same effort would look like on a **new course**. For each stretch (every whole mile, then the finish) the old course's hill effect is taken out of the time and the new course's is put in: `new time = old time x new factor / old factor`, using the same rule as above, so your own pattern (a fade, a kick) carries over and only the hills change. Both courses must be within 3% of the race distance. The two elevation profiles are shown on one scale (same miles across, same feet up). It is an estimate and changes nothing in Race Pacer.
 
 To compare against a course, it has to be loaded first: add a GPX file of a run on it (see [courses/README.md](courses/README.md)). A course name alone carries no elevation.
+
+## Race Effort Calculator
+
+A separate section (the fourth button) that answers "what should an 80% effort look like?". Enter the race distance in meters (one tap for 400, 800, 1600, 3200, 5000, or type any distance), the athlete's personal best (`4:30.0`) and the effort (80, 85, 90, 95, or type any percentage from 10 to 100). The table updates as you type; Reset puts it back. Nothing is saved, and it shares nothing with Race Pacer.
+
+- **Rule:** the effort is a percentage of personal-best *speed*, so `target time = personal best / (effort / 100)` (80% of the speed takes 1.25x the time) and `time at a distance = target time x distance / race distance`. Example: 1600 m, 4:30.0, 80% gives 5:37.5, with 1:24.4 at 400 m and 2:48.8 at 800 m. This is a proportional pace estimate, not a measure of physiological effort, and the screen says so.
+- **Columns:** *Split* is the time for that stretch; *Cumulative* is the time from the start (the figure the rule above gives).
+- **Rows:** every 200 m up to 1600 m, every 400 m up to 3200 m, every 1000 m up to 10 km, every 5 km beyond. The finish is always the last row, even when it is not on an interval. A row within a tenth of a spacing of the finish is left out (a 1609 m race shows 1200 m then 1609 m, not 1600 m then 1609 m).
+- **Limits:** effort 10 to 100% (above 100% would be faster than the personal best); distance up to 250,000 m. The personal best is read by the engine's `parseTimeString` and shown with `formatDuration`.
 
 ## Pacing locations (Phase 3)
 
