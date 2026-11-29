@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CalculatorScreen } from "./screens/CalculatorScreen";
 import { CompareCoursesScreen } from "./screens/CompareCoursesScreen";
 import { CourseExplorerScreen } from "./screens/CourseExplorerScreen";
+import { EffortCalculatorScreen } from "./screens/EffortCalculatorScreen";
+import { useEffortCalculator } from "./state/useEffortCalculator";
 import type { Clock } from "./live/stopwatch";
 import { PacerModeScreen, type PacerView } from "./screens/PacerModeScreen";
 import { useCalculator } from "./state/useCalculator";
@@ -13,11 +15,13 @@ import { sessionPhase } from "./live/session";
 
 type Screen = "calculator" | "pacer";
 /** The top-level modes. Race Pacer is everything that existed before; the others are separate from it. */
-type Mode = "race" | "course" | "compare";
+type Mode = "race" | "course" | "compare" | "effort";
 
 /** `clock` is only for tests; the app uses the browser's monotonic clock. */
 export default function App({ clock }: { clock?: Clock } = {}) {
   const [mode, setMode] = useState<Mode>("race");
+  // The Race Effort Calculator is separate from everything else; its inputs live here only so they survive switching sections.
+  const effort = useEffortCalculator();
   const [screen, setScreen] = useState<Screen>("calculator");
   const [pacerView, setPacerView] = useState<PacerView>("setup");
 
@@ -104,6 +108,14 @@ export default function App({ clock }: { clock?: Clock } = {}) {
           >
             Compare Courses
           </button>
+          <button
+            type="button"
+            className="mode-btn"
+            aria-current={mode === "effort" ? "page" : undefined}
+            onClick={() => setMode("effort")}
+          >
+            Effort Calculator
+          </button>
         </div>
       </nav>
 
@@ -135,8 +147,10 @@ export default function App({ clock }: { clock?: Clock } = {}) {
                   setScreen("calculator");
                 }}
               />
-            ) : (
+            ) : mode === "compare" ? (
               <CompareCoursesScreen />
+            ) : (
+              <EffortCalculatorScreen calc={effort} />
             )}
           </>
         ) : screen === "calculator" ? (

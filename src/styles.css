@@ -1383,12 +1383,19 @@ input {
 
 .mode-switch {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
+}
+
+/* Four sections: two rows of two on phones so every label stays readable. */
+@media (max-width: 639px) {
+  .mode-switch {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .mode-btn {
@@ -1856,5 +1863,53 @@ input {
   .estimate-table thead th {
     font-size: 11px;
     letter-spacing: 0;
+  }
+}
+
+/* ---------- Race Effort Calculator ---------- */
+
+/* Many one-tap choices wrap onto rows instead of squeezing into one. */
+.segmented-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+}
+
+.effort-calculator .group + .group {
+  margin-top: 16px;
+}
+
+.effort-table .col-time {
+  white-space: nowrap;
+}
+
+.effort-calculator .actions {
+  margin-top: 16px;
+}
+
+/* Three columns of times have to fit a phone: tighter type and padding than the wide layout. */
+@media (max-width: 480px) {
+  .effort-table th,
+  .effort-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .effort-table tbody .col-time {
+    font-size: 17px;
+  }
+
+  .effort-table tbody .col-distance {
+    font-size: 16px;
+  }
+
+  .effort-table thead th {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  /* The Finish pill goes under the distance instead of beside it. */
+  .effort-table .finish-pill {
+    display: table;
+    margin: 4px 0 0;
   }
 }
