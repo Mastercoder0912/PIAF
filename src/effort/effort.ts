@@ -70,17 +70,20 @@ export function targetSecondsForEffort(personalBestSeconds: number, effortPercen
   return (personalBestSeconds * 100) / effortPercent;
 }
 
-/** Build the whole table from already-valid numbers. */
-export function buildEffortPlan(raceMeters: number, personalBestSeconds: number, effortPercent: number): EffortPlan {
+/**
+ * The rows of a table for covering `raceMeters` in `totalSeconds` at an even pace: time at d = total * d / race distance.
+ * Shared by the effort table and the Same-Pace Distance Converter; it knows nothing about effort percentages.
+ */
+export function proportionalRows(raceMeters: number, totalSeconds: number): EffortRow[] {
   if (!(raceMeters > 0) || !Number.isFinite(raceMeters)) throw new RangeError("raceMeters must be positive");
-  const targetSeconds = targetSecondsForEffort(personalBestSeconds, effortPercent);
+  if (!(totalSeconds > 0) || !Number.isFinite(totalSeconds)) throw new RangeError("totalSeconds must be positive");
   const distances = rowDistances(raceMeters);
 
   let previous = 0;
-  const rows = distances.map((distanceMeters, index): EffortRow => {
+  return distances.map((distanceMeters, index): EffortRow => {
     const isFinish = index === distances.length - 1;
-    // The finish is exactly the target time (not "target * race / race", which could differ by a rounding sliver).
-    const cumulativeSeconds = isFinish ? targetSeconds : (targetSeconds * distanceMeters) / raceMeters;
+    // The finish is exactly the total (not "total * race / race", which could differ by a rounding sliver).
+    const cumulativeSeconds = isFinish ? totalSeconds : (totalSeconds * distanceMeters) / raceMeters;
     const row: EffortRow = {
       distanceMeters,
       label: formatDistanceLabel(distanceMeters),
@@ -91,7 +94,13 @@ export function buildEffortPlan(raceMeters: number, personalBestSeconds: number,
     previous = cumulativeSeconds;
     return row;
   });
-  return { raceMeters, personalBestSeconds, effortPercent, targetSeconds, rows };
+}
+
+/** Build the whole table from already-valid numbers. */
+export function buildEffortPlan(raceMeters: number, personalBestSeconds: number, effortPercent: number): EffortPlan {
+  if (!(raceMeters > 0) || !Number.isFinite(raceMeters)) throw new RangeError("raceMeters must be positive");
+  const targetSeconds = targetSecondsForEffort(personalBestSeconds, effortPercent);
+  return { raceMeters, personalBestSeconds, effortPercent, targetSeconds, rows: proportionalRows(raceMeters, targetSeconds) };
 }
 
 // ---------- Turning what was typed into numbers ----------
@@ -100,28 +109,33 @@ export type Parsed = { ok: true; value: number } | { ok: false; message: string 
 
 const PLAIN_NUMBER = /^(\d+\.?\d*|\.\d+)$/;
 
-/** Race distance in meters. */
-export function parseRaceMeters(text: string): Parsed {
+/** A distance in meters. `what` names it in messages ("race distance", "original distance", ...). */
+export function parseRaceMeters(text: string, what = "race distance"): Parsed {
   const trimmed = text.trim();
-  if (trimmed === "") return { ok: false, message: "Enter the race distance in meters, for example 1600." };
+  if (trimmed === "") return { ok: false, message: `Enter the ${what} in meters, for example 1600.` };
   if (!PLAIN_NUMBER.test(trimmed)) {
     return { ok: false, message: `"${trimmed}" is not a distance. Enter a number of meters, for example 1600.` };
   }
   const value = Number(trimmed);
-  if (!(value > 0)) return { ok: false, message: "The race distance must be greater than 0 meters." };
+  if (!(value > 0)) return { ok: false, message: `The ${what} must be greater than 0 meters.` };
   if (value > MAX_RACE_METERS) {
     return { ok: false, message: `Distances above ${MAX_RACE_METERS.toLocaleString("en-US")} meters (about 155 miles) are not supported.` };
   }
   return { ok: true, value };
 }
 
+/** A time as MM:SS or MM:SS.s (H:MM:SS also works). `what` names it in messages. */
+export function parseTimeText(text: string, what: string): Parsed {
+  if (text.trim() === "") return { ok: false, message: `Enter the ${what}, for example 4:30.0.` };
+  const parsed = parseTimeString(text, "time");
+  if (!parsed.ok) return { ok: false, message: parsed.errors[0]?.message ?? "Enter a time like 4:30.0." };
+  if (!(parsed.value > 0)) return { ok: false, message: `The ${what} must be greater than 0:00.` };
+  return { ok: true, value: parsed.value };
+}
+
 /** Personal best as MM:SS or MM:SS.s (H:MM:SS also works). */
 export function parsePersonalBest(text: string): Parsed {
-  if (text.trim() === "") return { ok: false, message: "Enter the personal best, for example 4:30.0." };
-  const parsed = parseTimeString(text, "personalBest");
-  if (!parsed.ok) return { ok: false, message: parsed.errors[0]?.message ?? "Enter a time like 4:30.0." };
-  if (!(parsed.value > 0)) return { ok: false, message: "The personal best must be greater than 0:00." };
-  return { ok: true, value: parsed.value };
+  return parseTimeText(text, "personal best");
 }
 
 /** Effort as typed: "80", "80%", "82.5 %". */

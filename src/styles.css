@@ -1913,3 +1913,56 @@ input {
     margin: 4px 0 0;
   }
 }
+
+/* ---------- Same-Pace Distance Converter ---------- */
+
+.effort-section > .segmented {
+  background: var(--surface);
+}
+
+/* The converter's cards carry a blue top edge so they read as a different tool from the effort table. */
+.converter-card {
+  border-top: 4px solid var(--accent);
+}
+
+.same-pace .group + .group,
+.same-pace .group + .actions {
+  margin-top: 16px;
+}
+
+.same-pace .actions {
+  margin-top: 16px;
+}
+
+/* The one result that matters: the equivalent time. */
+.equivalent {
+  margin-bottom: 16px;
+}
+
+.equivalent-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.equivalent-time {
+  margin: 4px 0;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.same-pace .summary {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 380px) {
+  .equivalent-time {
+    font-size: 48px;
+  }
+}
