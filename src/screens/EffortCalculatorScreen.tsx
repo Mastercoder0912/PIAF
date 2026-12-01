@@ -4,6 +4,8 @@ import { TextField } from "../components/TextField";
 import { formatTenths } from "../display";
 import { COMMON_RACE_METERS, type EffortErrors } from "../effort/effort";
 import { CUSTOM, type EffortCalculator } from "../state/useEffortCalculator";
+import type { SamePaceConverter as SamePaceState } from "../state/useSamePaceConverter";
+import { SamePaceConverter } from "../components/SamePaceConverter";
 
 const DISTANCE_OPTIONS = [
   ...COMMON_RACE_METERS.map((meters) => ({ value: String(meters), label: `${meters} m` })),
@@ -27,11 +29,40 @@ function describeEffort(effortPercent: number): string {
   return `${Number(slowerPercent.toFixed(1))}% slower than the personal best`;
 }
 
+export type EffortTab = "effort" | "same-pace";
+
+const TAB_OPTIONS: { value: EffortTab; label: string }[] = [
+  { value: "effort", label: "Effort percentage" },
+  { value: "same-pace", label: "Same-pace converter" },
+];
+
+/**
+ * The Race Effort Calculator section: two separate calculators behind a switch. They share no inputs or results.
+ */
+export function EffortCalculatorScreen({
+  calc,
+  converter,
+  tab,
+  onTabChange,
+}: {
+  calc: EffortCalculator;
+  converter: SamePaceState;
+  tab: EffortTab;
+  onTabChange: (tab: EffortTab) => void;
+}) {
+  return (
+    <div className="stack effort-section">
+      <SegmentedControl legend="Calculator" value={tab} options={TAB_OPTIONS} onChange={onTabChange} />
+      {tab === "effort" ? <EffortByPercentage calc={calc} /> : <SamePaceConverter conv={converter} />}
+    </div>
+  );
+}
+
 /**
  * Race Effort Calculator: from a distance, a personal best and an effort percentage, the target time at each
  * stretch of the race. Recalculates on every change. Separate from the Race Pacer: nothing here is shared with it.
  */
-export function EffortCalculatorScreen({ calc }: { calc: EffortCalculator }) {
+function EffortByPercentage({ calc }: { calc: EffortCalculator }) {
   const { outcome } = calc;
   const errors: EffortErrors = outcome.ok ? {} : outcome.errors;
   const plan = outcome.ok ? outcome.plan : null;

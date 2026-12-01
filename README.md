@@ -42,7 +42,8 @@ src/
                  StopwatchDisplay, ...
   screens/       CalculatorScreen, PacerModeScreen (Locations / Live Pacer switch), LivePacerView
   display.ts     display-only rounding and distance formatting
-  effort/        Race Effort Calculator math (effort.ts: validation, row spacing, target and split times); no React
+  effort/        Race Effort Calculator math (effort.ts: validation, row spacing, target and split times; samePace.ts: the
+                 Same-Pace Distance Converter); no React
   adjust/        elevation-adjusted estimates: model.ts (grade rule), project.ts (one course), compare.ts (course to course)
   courses/       V2 Course Explorer logic (GPX parser, distance/elevation, position, profile, route colors) + data/<id>.json
   weather/       client (fetch, checks, 10-minute cache), geolocation helper, display formatting, shared types
@@ -56,7 +57,7 @@ tests/
   *.test.ts                    engine tests (Phase 1, Phase 3 helper)
   live/*.test.ts               stopwatch, session, comparison and formatting tests (Phase 4)
   ui/state.test.ts, ui/locations-state.test.ts   calculator and location logic
-  effort/*.test.ts, ui/effort.test.tsx   Race Effort Calculator math and screen
+  effort/*.test.ts, ui/effort.test.tsx, ui/samePace.test.tsx   Race Effort Calculator and Same-Pace Converter math and screens
   ui/app.test.tsx, ui/pacer.test.tsx, ui/live.test.tsx   full-UI tests (jsdom + Testing Library)
   weather/*.test.ts, ui/weather.test.tsx, ui/useWeather.test.tsx   weather proxy, client and card
   secrets.test.ts              guards that the API key can't reach the browser bundle
@@ -90,6 +91,15 @@ A separate section (the fourth button) that answers "what should an 80% effort l
 - **Columns:** *Split* is the time for that stretch; *Cumulative* is the time from the start (the figure the rule above gives).
 - **Rows:** every 200 m up to 1600 m, every 400 m up to 3200 m, every 1000 m up to 10 km, every 5 km beyond. The finish is always the last row, even when it is not on an interval. A row within a tenth of a spacing of the finish is left out (a 1609 m race shows 1200 m then 1609 m, not 1600 m then 1609 m).
 - **Limits:** effort 10 to 100% (above 100% would be faster than the personal best); distance up to 250,000 m. The personal best is read by the engine's `parseTimeString` and shown with `formatDuration`.
+
+### Same-Pace Distance Converter
+
+The second tab inside the Effort Calculator section ("Same-pace converter"). Enter a time for one distance and choose another distance; it shows the time for the new distance at exactly the same pace, big, with the pace per kilometer and per mile and the splits for the new distance.
+
+- **Formula:** `equivalent time = original time x (new distance / original distance)`, computed as original x new / original distance. Example: 800 m in 2:45.0 as 600 m is 165 x 600 / 800 = 123.75 s, shown as 2:03.8, at 3:26.3 per km (206.25 s) and 5:31.9 per mile.
+- **Inputs:** original distance and new distance (picker: 200, 400, 600, 800, 1000, 1200, 1600, 3200, 5000 m, or Custom, in meters) and the original time (`2:45.0`). Updates as you type; Reset puts it back (800 m to 400 m, no time).
+- **Not a prediction:** it is a mathematical conversion with no allowance for fatigue, acceleration or strategy, and the screen says so. It is independent of the effort-percentage tab: no inputs or results are shared (they only share the time reader, the time formatter and the row-spacing rule in `src/effort/effort.ts`).
+- Rounding is for display only (nearest tenth); full precision is kept in the calculation.
 
 ## Pacing locations (Phase 3)
 
