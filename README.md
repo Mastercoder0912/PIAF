@@ -101,6 +101,18 @@ The second tab inside the Effort Calculator section ("Same-pace converter"). Ent
 - **Not a prediction:** it is a mathematical conversion with no allowance for fatigue, acceleration or strategy, and the screen says so. It is independent of the effort-percentage tab: no inputs or results are shared (they only share the time reader, the time formatter and the row-spacing rule in `src/effort/effort.ts`).
 - Rounding is for display only (nearest tenth); full precision is kept in the calculation.
 
+## Weather-adjusted pacing (Race Pacer)
+
+Under the Race Pacer results there is an off-by-default card, **Weather-adjusted pacing**. Switched on, it shows how wind could change the
+calculated splits for the **same effort**, next to the original targets (which are never changed or overwritten).
+
+- **Weather:** a **forecast** for the race place, date and start time (hourly, interpolated through the race), or **manual entry** (one steady wind). The app never substitutes current weather for a forecast; if the forecast isn't available it says why and offers manual entry.
+- **Course direction:** a saved GPS route (per-piece compass bearings, so loops and out-and-backs are handled), or a manual compass direction, or out-and-back. If the direction is unknown the wind is shown and nothing is adjusted.
+- **Result:** target vs. with-wind time for every split, wind speed and direction at that point, Headwind / Tailwind / Crosswind / Mixed, a plausible range, and a gust sensitivity.
+- **Model:** a transparent physics model (air drag along the direction of travel, equal effort, Davies 1980 efficiencies), not a fixed percentage. Every assumption, source and limit is in [docs/wind-model.md](docs/wind-model.md).
+- **Code:** `src/wind/` (pure functions), `api/forecast.ts` (server function; same `WEATHERAPI_KEY` as `api/weather.ts`), `src/weather/forecastClient.ts`, `src/state/useWindAdjust.ts`, `src/components/WindAdjustCard.tsx`.
+- **Needs real-world validation:** the drag area and exposure assumptions, WeatherAPI's `wind_degree` direction convention, and how many days ahead your WeatherAPI plan forecasts.
+
 ## Pacing locations (Phase 3)
 
 - A location is stored as only **id, name, distance (meters) and the unit it was typed in**. It does not store a time.

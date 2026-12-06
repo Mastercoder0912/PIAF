@@ -10,6 +10,8 @@ import { PacerModeScreen, type PacerView } from "./screens/PacerModeScreen";
 import { useCalculator } from "./state/useCalculator";
 import { useLiveSession } from "./state/useLiveSession";
 import { useWeather } from "./state/useWeather";
+import { useWindAdjust } from "./state/useWindAdjust";
+import { WindAdjustCard } from "./components/WindAdjustCard";
 import { WeatherCard } from "./components/WeatherCard";
 import { useLocations } from "./state/useLocations";
 import { sessionPhase } from "./live/session";
@@ -37,6 +39,8 @@ export default function App({ clock }: { clock?: Clock } = {}) {
     onReset: locations.clear,
   });
   const race = calc.result?.calculation ?? null;
+  // Weather-adjusted pacing only READS the calculated race; it is off until the coach switches it on.
+  const windAdjust = useWindAdjust(race);
   // The live session (stopwatch and recorded times) is separate from both of the above.
   const live = useLiveSession(clock);
   // Weather is optional and independent of everything above: nothing else reads it.
@@ -157,7 +161,11 @@ export default function App({ clock }: { clock?: Clock } = {}) {
             )}
           </>
         ) : screen === "calculator" ? (
-          <CalculatorScreen calc={calc} pacingLocationCount={locations.count} />
+          <CalculatorScreen
+            calc={calc}
+            pacingLocationCount={locations.count}
+            below={<WindAdjustCard wind={windAdjust} race={race} raceIsStale={calc.isStale} />}
+          />
         ) : (
           <PacerModeScreen
             race={race}
