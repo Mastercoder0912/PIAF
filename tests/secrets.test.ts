@@ -49,6 +49,10 @@ describe("the weather API key stays on the server", () => {
     const top = readdirSync(".");
     expect(top.filter((name) => name.startsWith(".env") && name !== ".env.example")).toEqual([]);
     const config = readFileSync("vite.config.ts", "utf8");
-    expect(config).not.toMatch(/\bdefine\b|loadEnv|envPrefix/);
+    expect(config).not.toMatch(/loadEnv|envPrefix/);
+    // The only injected constant is the public API address for native builds.
+    const defined = [...config.matchAll(/^\s+(\w+): JSON\.stringify/gm)].map((match) => match[1]);
+    expect(defined).toEqual(["__API_BASE__"]);
+    expect(config).not.toMatch(/WEATHERAPI|VITE_/);
   });
 });
