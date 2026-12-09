@@ -62,10 +62,26 @@ function parseDate(raw: string | null): { text: string; day: number } | null {
   return { text, day: Math.round(utc.getTime() / 86_400_000) };
 }
 
+/**
+ * The iOS and Android apps load the page from the phone itself, so their requests are cross-origin. This is public weather data
+ * with no cookies or login, and every caller gets the same reply, so "*" is correct (and safe with the CDN cache, since the reply
+ * never varies by caller). The key is still never exposed.
+ */
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+
+/** Answers a browser's pre-flight check. Normal GET requests do not need one, but some clients send it anyway. */
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
 function json(body: ForecastReport | ForecastErrorBody, status: number, cacheControl: string): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cacheControl },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cacheControl, ...CORS_HEADERS },
   });
 }
 

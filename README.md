@@ -113,6 +113,10 @@ calculated splits for the **same effort**, next to the original targets (which a
 - **Code:** `src/wind/` (pure functions), `api/forecast.ts` (server function; same `WEATHERAPI_KEY` as `api/weather.ts`), `src/weather/forecastClient.ts`, `src/state/useWindAdjust.ts`, `src/components/WindAdjustCard.tsx`.
 - **Needs real-world validation:** the drag area and exposure assumptions, WeatherAPI's `wind_degree` direction convention, and how many days ahead your WeatherAPI plan forecasts.
 
+## iOS and Android apps
+
+The same code also builds into iOS and Android apps with [Capacitor](https://capacitorjs.com) (`mobile/`). The website is unchanged. The native bundle is built with `API_BASE_URL=https://<your deployed site> npm run mobile:sync`, which bakes in the address of the weather functions (a public address, not a secret). The two `api/` functions allow cross-origin calls for this reason. See **docs/mobile-app.md** for the beginner's step-by-step guide, store requirements and a first-device checklist.
+
 ## Pacing locations (Phase 3)
 
 - A location is stored as only **id, name, distance (meters) and the unit it was typed in**. It does not store a time.

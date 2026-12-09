@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "../../api/forecast";
+import { GET, OPTIONS } from "../../api/forecast";
 import type { ForecastReport } from "../../src/weather/forecastTypes";
 
 const KEY = "test-key-abc123-SECRET";
@@ -231,5 +231,28 @@ describe("forecast proxy: failures are plain, and never leak", () => {
     await call("Nashville");
     const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
     expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("forecast proxy: cross-origin access for the mobile apps", () => {
+  it("allows any origin on a successful reply, without leaking the key", async () => {
+    const response = await call("lubbock");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(JSON.stringify([...response.headers.entries()])).not.toContain(KEY);
+  });
+
+  it("allows any origin on an error reply too (so the app can read the reason)", async () => {
+    const response = await call(null);
+    expect(response.status).toBe(400);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("answers a pre-flight check with 204 and GET-only methods", () => {
+    const response = OPTIONS();
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET, OPTIONS");
   });
 });

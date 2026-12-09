@@ -1,4 +1,5 @@
 import type { ForecastErrorCode, ForecastHour, ForecastReport } from "./forecastTypes";
+import { apiUrl } from "./apiBase";
 import { REQUEST_TIMEOUT_MS } from "./client";
 import { mphToMps } from "../wind/geometry";
 import type { RaceWeather } from "../wind/weather";
@@ -66,7 +67,7 @@ export async function fetchForecast(
   fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): Promise<ForecastResult> {
   try {
-    const response = await fetchImpl(`${FORECAST_ENDPOINT}?q=${encodeURIComponent(query)}&date=${encodeURIComponent(date)}`, {
+    const response = await fetchImpl(`${apiUrl(FORECAST_ENDPOINT)}?q=${encodeURIComponent(query)}&date=${encodeURIComponent(date)}`, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     let body: unknown = null;

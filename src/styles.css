@@ -76,10 +76,15 @@ input {
 
 /* ---------- App shell ---------- */
 
+/* Inside the iOS/Android apps the page runs edge to edge, so keep content clear of the notch, status bar and home bar.
+   On the website these insets are 0, so nothing changes there. */
 .app {
   min-height: 100vh;
   min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
 .app-header {
