@@ -1,3 +1,4 @@
+import { apiUrl } from "./apiBase";
 import type { WeatherErrorCode, WeatherReport } from "./types";
 
 /**
@@ -65,7 +66,7 @@ export async function fetchWeather(
   fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): Promise<WeatherResult> {
   try {
-    const response = await fetchImpl(`${WEATHER_ENDPOINT}?q=${encodeURIComponent(query)}`, {
+    const response = await fetchImpl(`${apiUrl(WEATHER_ENDPOINT)}?q=${encodeURIComponent(query)}`, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     let body: unknown = null;

@@ -42,6 +42,9 @@ src/
                  StopwatchDisplay, ...
   screens/       CalculatorScreen, PacerModeScreen (Locations / Live Pacer switch), LivePacerView
   display.ts     display-only rounding and distance formatting
+  effort/        Race Effort Calculator math (effort.ts: validation, row spacing, target and split times; samePace.ts: the
+                 Same-Pace Distance Converter); no React
+  adjust/        elevation-adjusted estimates: model.ts (grade rule), project.ts (one course), compare.ts (course to course)
   courses/       V2 Course Explorer logic (GPX parser, distance/elevation, position, profile, route colors) + data/<id>.json
   weather/       client (fetch, checks, 10-minute cache), geolocation helper, display formatting, shared types
   App.tsx, main.tsx, styles.css
@@ -54,6 +57,7 @@ tests/
   *.test.ts                    engine tests (Phase 1, Phase 3 helper)
   live/*.test.ts               stopwatch, session, comparison and formatting tests (Phase 4)
   ui/state.test.ts, ui/locations-state.test.ts   calculator and location logic
+  effort/*.test.ts, ui/effort.test.tsx, ui/samePace.test.tsx   Race Effort Calculator and Same-Pace Converter math and screens
   ui/app.test.tsx, ui/pacer.test.tsx, ui/live.test.tsx   full-UI tests (jsdom + Testing Library)
   weather/*.test.ts, ui/weather.test.tsx, ui/useWeather.test.tsx   weather proxy, client and card
   secrets.test.ts              guards that the API key can't reach the browser bundle
@@ -63,13 +67,55 @@ tests/
 
 Switch to **Explore a Course** with the buttons under the title. It is separate from Race Pacer: it shares no state with the calculator, locations, Live Pacer or weather, and a running live session keeps going (a banner links back to it).
 
-- **Map** of the real GPX route, colored by elevation: the lowest point is green, the highest is red, with a gradient between (24 shades, hue 120° to 0°). A legend under the map shows the scale. A dashed amber line marks any stretch where the watch recorded nothing.
+- **Map** of the real GPX route, colored by elevation: the lowest point is red, the highest is green, with a gradient between (24 shades, hue 0° to 120°). A legend under the map shows the scale. A dashed amber line marks any stretch where the watch recorded nothing.
 - **Elevation profile** below the map, in feet by miles, with the total distance, gain and loss in the facts card.
 - **Slider and touch.** One position drives everything: the slider, the map marker, the profile cursor and the distance/elevation readout. Drag the slider, use arrow keys, or touch/drag the chart.
+- **Courses loaded:** John Hunt Park, Bell Buckle, Jesse Owens Park (2.53 mi, so it only compares with other courses of about that length), Kentucky Run for Gold, Murfreesboro Classic and Hermitage (the TN Regionals file). John Hunt Park uses the corrected recording of October 19, 2024; the earlier recording had a 41-second gap and is kept only as a test fixture. Each is one recorded Garmin run, not a measured course. All six are bundled into the app (about 0.7 MB of script); loading them on demand is a possible later optimization.
 - **Course data.** The original GPX file is kept untouched in `courses/<id>/`; `npm run courses` generates `src/courses/data/<id>.json` from it (a test fails if the committed JSON drifts from the GPX). See [courses/README.md](courses/README.md) for adding a course.
 - **Map provider.** Leaflet with OpenStreetMap tiles (`tile.openstreetmap.org`, no key). Attribution is shown on the map and is required. OSM's tile servers are a free community resource with a [usage policy](https://operations.osmfoundation.org/policies/tiles/) (no heavy or bulk use, a valid referrer, no scraping): fine for a coaching prototype, not for large traffic. To change provider, edit the tile URL and attribution in `src/components/CourseMap.tsx`. The route is vector lines, so it still shows if tiles fail to load.
 - **Accuracy.** Distance uses the WGS-84 ellipsoid. Gain and loss are estimates (5-point moving average of the watch's elevation). John Hunt Park is one recorded training run, not a measured race course.
-- Not included in this version: elevation-adjusted pacing, comparing courses, predictions, searching for courses.
+- **Estimated pace on this course.** If you have calculated a race in Race Pacer, a card shows your flat target pace next to an estimate for this course, plus estimated splits, labelled as an estimate. It only reads the calculated race (the engine is untouched) and only appears for a race within 3% of the course length. The rule (`src/adjust/model.ts`): about 3.4% slower per 1% of uphill grade; downhill up to 12% faster at -9%, fading to no gain at -18%. Grades are measured over about 100 m; the stretch with no recorded elevation counts as flat and is reported. It is a rule of thumb, not a measurement.
+- Not included: predictions, searching for courses.
+
+## Compare Courses (V2)
+
+Enter times you ran on an **old course** and see roughly what the same effort would look like on a **new course**. For each stretch (every whole mile, then the finish) the old course's hill effect is taken out of the time and the new course's is put in: `new time = old time x new factor / old factor`, using the same rule as above, so your own pattern (a fade, a kick) carries over and only the hills change. Both courses must be within 3% of the race distance. The two elevation profiles are shown on one scale (same miles across, same feet up). It is an estimate and changes nothing in Race Pacer.
+
+To compare against a course, it has to be loaded first: add a GPX file of a run on it (see [courses/README.md](courses/README.md)). A course name alone carries no elevation.
+
+## Race Effort Calculator
+
+A separate section (the fourth button) that answers "what should an 80% effort look like?". Enter the race distance in meters (one tap for 400, 800, 1600, 3200, 5000, or type any distance), the athlete's personal best (`4:30.0`) and the effort (80, 85, 90, 95, or type any percentage from 10 to 100). The table updates as you type; Reset puts it back. Nothing is saved, and it shares nothing with Race Pacer.
+
+- **Rule:** the effort is a percentage of personal-best *speed*, so `target time = personal best / (effort / 100)` (80% of the speed takes 1.25x the time) and `time at a distance = target time x distance / race distance`. Example: 1600 m, 4:30.0, 80% gives 5:37.5, with 1:24.4 at 400 m and 2:48.8 at 800 m. This is a proportional pace estimate, not a measure of physiological effort, and the screen says so.
+- **Columns:** *Split* is the time for that stretch; *Cumulative* is the time from the start (the figure the rule above gives).
+- **Rows:** every 200 m up to 1600 m, every 400 m up to 3200 m, every 1000 m up to 10 km, every 5 km beyond. The finish is always the last row, even when it is not on an interval. A row within a tenth of a spacing of the finish is left out (a 1609 m race shows 1200 m then 1609 m, not 1600 m then 1609 m).
+- **Limits:** effort 10 to 100% (above 100% would be faster than the personal best); distance up to 250,000 m. The personal best is read by the engine's `parseTimeString` and shown with `formatDuration`.
+
+### Same-Pace Distance Converter
+
+The second tab inside the Effort Calculator section ("Same-pace converter"). Enter a time for one distance and choose another distance; it shows the time for the new distance at exactly the same pace, big, with the pace per kilometer and per mile and the splits for the new distance.
+
+- **Formula:** `equivalent time = original time x (new distance / original distance)`, computed as original x new / original distance. Example: 800 m in 2:45.0 as 600 m is 165 x 600 / 800 = 123.75 s, shown as 2:03.8, at 3:26.3 per km (206.25 s) and 5:31.9 per mile.
+- **Inputs:** original distance and new distance (picker: 200, 400, 600, 800, 1000, 1200, 1600, 3200, 5000 m, or Custom, in meters) and the original time (`2:45.0`). Updates as you type; Reset puts it back (800 m to 400 m, no time).
+- **Not a prediction:** it is a mathematical conversion with no allowance for fatigue, acceleration or strategy, and the screen says so. It is independent of the effort-percentage tab: no inputs or results are shared (they only share the time reader, the time formatter and the row-spacing rule in `src/effort/effort.ts`).
+- Rounding is for display only (nearest tenth); full precision is kept in the calculation.
+
+## Weather-adjusted pacing (Race Pacer)
+
+Under the Race Pacer results there is an off-by-default card, **Weather-adjusted pacing**. Switched on, it shows how wind could change the
+calculated splits for the **same effort**, next to the original targets (which are never changed or overwritten).
+
+- **Weather:** a **forecast** for the race place, date and start time (hourly, interpolated through the race), or **manual entry** (one steady wind). The app never substitutes current weather for a forecast; if the forecast isn't available it says why and offers manual entry.
+- **Course direction:** a saved GPS route (per-piece compass bearings, so loops and out-and-backs are handled), or a manual compass direction, or out-and-back. If the direction is unknown the wind is shown and nothing is adjusted.
+- **Result:** target vs. with-wind time for every split, wind speed and direction at that point, Headwind / Tailwind / Crosswind / Mixed, a plausible range, and a gust sensitivity.
+- **Model:** a transparent physics model (air drag along the direction of travel, equal effort, Davies 1980 efficiencies), not a fixed percentage. Every assumption, source and limit is in [docs/wind-model.md](docs/wind-model.md).
+- **Code:** `src/wind/` (pure functions), `api/forecast.ts` (server function; same `WEATHERAPI_KEY` as `api/weather.ts`), `src/weather/forecastClient.ts`, `src/state/useWindAdjust.ts`, `src/components/WindAdjustCard.tsx`.
+- **Needs real-world validation:** the drag area and exposure assumptions, WeatherAPI's `wind_degree` direction convention, and how many days ahead your WeatherAPI plan forecasts.
+
+## iOS and Android apps
+
+The same code also builds into iOS and Android apps with [Capacitor](https://capacitorjs.com) (`mobile/`). The website is unchanged. The native bundle is built with `API_BASE_URL=https://<your deployed site> npm run mobile:sync`, which bakes in the address of the weather functions (a public address, not a secret). The two `api/` functions allow cross-origin calls for this reason. See **docs/mobile-app.md** for the beginner's step-by-step guide, store requirements and a first-device checklist.
 
 ## Pacing locations (Phase 3)
 

@@ -1,0 +1,24 @@
+{
+  "name": "running-pacer-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Capacitor wrapper that puts the Running Pacer web build inside native iOS and Android apps.",
+  "author": "mastercoder0912",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  },
+  "scripts": {
+    "sync": "cap sync",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "doctor": "cap doctor"
+  }
+}

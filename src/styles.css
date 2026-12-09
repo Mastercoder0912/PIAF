@@ -76,10 +76,15 @@ input {
 
 /* ---------- App shell ---------- */
 
+/* Inside the iOS/Android apps the page runs edge to edge, so keep content clear of the notch, status bar and home bar.
+   On the website these insets are 0, so nothing changes there. */
 .app {
   min-height: 100vh;
   min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
 .app-header {
@@ -1383,7 +1388,7 @@ input {
 
 .mode-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   padding: 4px;
   background: var(--surface);
@@ -1391,10 +1396,19 @@ input {
   border-radius: 14px;
 }
 
+/* Four sections: two rows of two on phones so every label stays readable. */
+@media (max-width: 639px) {
+  .mode-switch {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .mode-btn {
   min-height: 48px;
   min-width: 0;
-  padding: 0 12px;
+  padding: 4px 6px;
+  line-height: 1.15;
+  font-size: 15px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -1715,5 +1729,446 @@ input {
   .course-explorer {
     max-width: 860px;
     margin: 0 auto;
+  }
+}
+
+/* Elevation-adjusted estimate (Explore a Course) */
+.estimate-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--warn);
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.estimate-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.estimate-note {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: var(--warn-soft);
+  font-weight: 600;
+}
+
+.estimate-compare {
+  margin-bottom: 8px;
+}
+
+.estimate-difference {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.estimate-subtitle {
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.estimate-table th,
+.estimate-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.estimate-details {
+  margin-top: 16px;
+}
+
+.estimate-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* Three narrow columns so the estimated-splits table fits a 320 px phone without sideways scrolling. */
+.estimate-table thead th {
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.estimate-table tbody .col-time {
+  font-size: 17px;
+}
+
+.estimate-table .finish-pill {
+  display: table;
+  margin: 4px 0 0;
+}
+
+.estimate-time,
+.estimate-leg {
+  display: block;
+}
+
+.estimate-leg {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.finish-row .estimate-leg {
+  color: inherit;
+}
+
+@media (max-width: 380px) {
+  .estimate-table th,
+  .estimate-table td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .estimate-table tbody .col-time {
+    font-size: 16px;
+  }
+
+  .estimate-table tbody .col-distance {
+    font-size: 15px;
+  }
+}
+
+/* Long stretch names ("2 miles to 3 miles") wrap instead of pushing the table past the screen. */
+.estimate-table .col-distance {
+  width: 34%;
+}
+
+.estimate-table .distance-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 340px) {
+  .estimate-table tbody .col-time {
+    font-size: 15px;
+  }
+
+  .estimate-table tbody .col-distance {
+    font-size: 14px;
+    width: 30%;
+  }
+
+  .estimate-table thead th {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- Race Effort Calculator ---------- */
+
+/* Many one-tap choices wrap onto rows instead of squeezing into one. */
+.segmented-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+}
+
+.effort-calculator .group + .group {
+  margin-top: 16px;
+}
+
+.effort-table .col-time {
+  white-space: nowrap;
+}
+
+.effort-calculator .actions {
+  margin-top: 16px;
+}
+
+/* Three columns of times have to fit a phone: tighter type and padding than the wide layout. */
+@media (max-width: 480px) {
+  .effort-table th,
+  .effort-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .effort-table tbody .col-time {
+    font-size: 17px;
+  }
+
+  .effort-table tbody .col-distance {
+    font-size: 16px;
+  }
+
+  .effort-table thead th {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  /* The Finish pill goes under the distance instead of beside it. */
+  .effort-table .finish-pill {
+    display: table;
+    margin: 4px 0 0;
+  }
+}
+
+/* ---------- Same-Pace Distance Converter ---------- */
+
+.effort-section > .segmented {
+  background: var(--surface);
+}
+
+/* The converter's cards carry a blue top edge so they read as a different tool from the effort table. */
+.converter-card {
+  border-top: 4px solid var(--accent);
+}
+
+.same-pace .group + .group,
+.same-pace .group + .actions {
+  margin-top: 16px;
+}
+
+.same-pace .actions {
+  margin-top: 16px;
+}
+
+/* The one result that matters: the equivalent time. */
+.equivalent {
+  margin-bottom: 16px;
+}
+
+.equivalent-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.equivalent-time {
+  margin: 4px 0;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.same-pace .summary {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 380px) {
+  .equivalent-time {
+    font-size: 48px;
+  }
+}
+
+/* Weather-adjusted pacing (Race Pacer) */
+.wind-card {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.wind-card > * {
+  min-width: 0;
+}
+
+.wind-card .estimate-subtitle,
+.wind-card .estimate-lead,
+.wind-card .group-title {
+  margin: 0;
+}
+
+.wind-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.wind-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wind-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.wind-off {
+  margin: 0;
+}
+
+.wind-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: start;
+}
+
+.wind-wide {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.wind-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  min-height: 44px;
+}
+
+.wind-message {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--warn-soft);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.wind-summary {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.wind-summary p {
+  margin: 0;
+}
+
+.wind-summary-head {
+  font-weight: 700;
+}
+
+.wind-source {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-right: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wind-basis {
+  margin: 0;
+}
+
+.wind-advanced {
+  margin: 0;
+}
+
+.wind-table .wind-sub {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wind-table .wind-col-wide {
+  white-space: nowrap;
+}
+
+.wind-table .wind-impact {
+  font-size: 15px;
+}
+
+/* On a phone the wind and its effect move under the distance so the table fits without sideways scrolling. */
+@media (max-width: 640px) {
+  .wind-table .wind-col-wide {
+    display: none;
+  }
+
+  .wind-table .wind-sub {
+    display: block;
+  }
+
+  .wind-table th,
+  .wind-table td {
+    padding: 10px 6px;
+  }
+
+  .wind-table tbody .col-time {
+    font-size: 16px;
+  }
+
+  .wind-table .estimate-leg {
+    display: none;
+  }
+
+  .wind-table .wind-impact {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wind-table thead th {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .wind-table th,
+  .wind-table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .wind-table tbody .col-time {
+    font-size: 15px;
+  }
+
+  .wind-table .col-distance .finish-pill {
+    display: inline-block;
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wind-table th,
+  .wind-table td {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .wind-table tbody .col-time {
+    font-size: 13px;
+  }
+
+  .wind-table .col-distance .finish-pill {
+    display: block;
+    margin: 2px 0 0;
+    width: fit-content;
+  }
+
+  .wind-table .col-distance .distance-text {
+    font-size: 14px;
   }
 }

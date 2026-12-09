@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { DistanceInput } from "../components/DistanceInput";
 import { IntervalSelector } from "../components/IntervalSelector";
 import { ResultSummary } from "../components/ResultSummary";
@@ -19,8 +19,11 @@ function focusFirstInvalidField(errors: FieldErrors): void {
 export function CalculatorScreen({
   calc,
   pacingLocationCount = 0,
+  below,
 }: {
   calc: Calculator;
+  /** Optional extra section under the calculator and its results (the weather-adjusted estimate). */
+  below?: ReactNode;
   /** Pacing locations are cleared by Reset too, so the confirmation says so when there are any. */
   pacingLocationCount?: number;
 }) {
@@ -49,6 +52,7 @@ export function CalculatorScreen({
   const hasErrors = Object.values(errors).some((messages) => messages && messages.length > 0);
 
   return (
+    <>
     <div className="layout">
       <form className="card form" onSubmit={handleSubmit} noValidate aria-label="Race calculator">
         <DistanceInput
@@ -148,5 +152,7 @@ export function CalculatorScreen({
         )}
       </section>
     </div>
+    {below}
+    </>
   );
 }

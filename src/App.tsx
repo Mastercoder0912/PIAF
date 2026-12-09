@@ -1,22 +1,32 @@
 import { useState } from "react";
 import { CalculatorScreen } from "./screens/CalculatorScreen";
+import { CompareCoursesScreen } from "./screens/CompareCoursesScreen";
 import { CourseExplorerScreen } from "./screens/CourseExplorerScreen";
+import { EffortCalculatorScreen, type EffortTab } from "./screens/EffortCalculatorScreen";
+import { useEffortCalculator } from "./state/useEffortCalculator";
+import { useSamePaceConverter } from "./state/useSamePaceConverter";
 import type { Clock } from "./live/stopwatch";
 import { PacerModeScreen, type PacerView } from "./screens/PacerModeScreen";
 import { useCalculator } from "./state/useCalculator";
 import { useLiveSession } from "./state/useLiveSession";
 import { useWeather } from "./state/useWeather";
+import { useWindAdjust } from "./state/useWindAdjust";
+import { WindAdjustCard } from "./components/WindAdjustCard";
 import { WeatherCard } from "./components/WeatherCard";
 import { useLocations } from "./state/useLocations";
 import { sessionPhase } from "./live/session";
 
 type Screen = "calculator" | "pacer";
-/** The two top-level modes. Race Pacer is everything that existed before; Explore a Course is separate. */
-type Mode = "race" | "course";
+/** The top-level modes. Race Pacer is everything that existed before; the others are separate from it. */
+type Mode = "race" | "course" | "compare" | "effort";
 
 /** `clock` is only for tests; the app uses the browser's monotonic clock. */
 export default function App({ clock }: { clock?: Clock } = {}) {
   const [mode, setMode] = useState<Mode>("race");
+  // The Race Effort Calculator is separate from everything else; its inputs live here only so they survive switching sections.
+  const effort = useEffortCalculator();
+  const converter = useSamePaceConverter();
+  const [effortTab, setEffortTab] = useState<EffortTab>("effort");
   const [screen, setScreen] = useState<Screen>("calculator");
   const [pacerView, setPacerView] = useState<PacerView>("setup");
 
@@ -29,6 +39,8 @@ export default function App({ clock }: { clock?: Clock } = {}) {
     onReset: locations.clear,
   });
   const race = calc.result?.calculation ?? null;
+  // Weather-adjusted pacing only READS the calculated race; it is off until the coach switches it on.
+  const windAdjust = useWindAdjust(race);
   // The live session (stopwatch and recorded times) is separate from both of the above.
   const live = useLiveSession(clock);
   // Weather is optional and independent of everything above: nothing else reads it.
@@ -95,11 +107,27 @@ export default function App({ clock }: { clock?: Clock } = {}) {
           >
             Explore a Course
           </button>
+          <button
+            type="button"
+            className="mode-btn"
+            aria-current={mode === "compare" ? "page" : undefined}
+            onClick={() => setMode("compare")}
+          >
+            Compare Courses
+          </button>
+          <button
+            type="button"
+            className="mode-btn"
+            aria-current={mode === "effort" ? "page" : undefined}
+            onClick={() => setMode("effort")}
+          >
+            Effort Calculator
+          </button>
         </div>
       </nav>
 
       <main className="container">
-        {mode === "course" ? (
+        {mode !== "race" ? (
           <>
             {liveActive ? (
               <p className="live-banner" role="status">
@@ -117,10 +145,27 @@ export default function App({ clock }: { clock?: Clock } = {}) {
                 </button>
               </p>
             ) : null}
-            <CourseExplorerScreen />
+            {mode === "course" ? (
+              <CourseExplorerScreen
+                race={race}
+                raceIsStale={calc.isStale}
+                onOpenCalculator={() => {
+                  setMode("race");
+                  setScreen("calculator");
+                }}
+              />
+            ) : mode === "compare" ? (
+              <CompareCoursesScreen />
+            ) : (
+              <EffortCalculatorScreen calc={effort} converter={converter} tab={effortTab} onTabChange={setEffortTab} />
+            )}
           </>
         ) : screen === "calculator" ? (
-          <CalculatorScreen calc={calc} pacingLocationCount={locations.count} />
+          <CalculatorScreen
+            calc={calc}
+            pacingLocationCount={locations.count}
+            below={<WindAdjustCard wind={windAdjust} race={race} raceIsStale={calc.isStale} />}
+          />
         ) : (
           <PacerModeScreen
             race={race}
