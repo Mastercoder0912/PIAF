@@ -14,6 +14,14 @@ describe("native app projects (mobile/)", () => {
     expect(existsSync(`mobile/android/app/src/main/java/${id.replaceAll(".", "/")}/MainActivity.java`)).toBe(true);
   });
 
+  it("is called PIAF, by mastercoder0912, on both platforms", () => {
+    expect(config.appName).toBe("PIAF");
+    expect(read("mobile/android/app/src/main/res/values/strings.xml")).toContain('<string name="app_name">PIAF</string>');
+    expect(read("mobile/ios/App/App/Info.plist")).toMatch(/<key>CFBundleDisplayName<\/key>\s*<string>PIAF<\/string>/);
+    expect(JSON.parse(read("package.json")).author).toBe("mastercoder0912");
+    expect(JSON.parse(read("mobile/package.json")).author).toBe("mastercoder0912");
+  });
+
   it("packages the native bundle, not the website bundle", () => {
     expect(config.webDir).toBe("../dist-native");
     expect(read("vite.config.ts")).toContain('"dist-native"');

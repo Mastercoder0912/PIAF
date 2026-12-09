@@ -39,6 +39,9 @@ export function normalizeApiBase(raw: string | undefined): string {
 /** The base baked in at build time: "" for the website. */
 export const API_BASE: string = typeof __API_BASE__ === "string" ? __API_BASE__ : "";
 
+/** True only inside the iOS/Android apps (the native build has an API base; the website never does). */
+export const IS_NATIVE_BUILD: boolean = API_BASE !== "";
+
 /** Turns "/api/weather" into the address to call, for the current build. */
 export function apiUrl(path: string, base: string = API_BASE): string {
   return `${base}${path}`;

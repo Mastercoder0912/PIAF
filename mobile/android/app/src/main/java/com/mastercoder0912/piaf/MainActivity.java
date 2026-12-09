@@ -1,4 +1,4 @@
-package com.mastercoder0912.runningpacer;
+package com.mastercoder0912.piaf;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

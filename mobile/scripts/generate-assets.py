@@ -79,6 +79,14 @@ def main():
         fg = int(px * 108 / 48)  # adaptive layers are 108 dp; the visible window is the middle 66 dp
         render(fg, transparent=True, content=0.72).save(os.path.join(d, "ic_launcher_foreground.png"))
 
+    # Capacitor's template ships a white adaptive-icon background and unused logo vectors; use our dark tile instead.
+    with open(os.path.join(RES, "values/ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A0C0D</color>\n</resources>\n')
+    for leftover in ("drawable/ic_launcher_background.xml", "drawable-v24/ic_launcher_foreground.xml"):
+        path = os.path.join(RES, leftover)
+        if os.path.exists(path):
+            os.remove(path)
+
     for folder in sorted(os.listdir(RES)):
         path = os.path.join(RES, folder, "splash.png")
         if os.path.isfile(path):

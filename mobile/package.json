@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Capacitor wrapper that puts the Running Pacer web build inside native iOS and Android apps.",
+  "author": "mastercoder0912",
   "engines": {
     "node": ">=24"
   },

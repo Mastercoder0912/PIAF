@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Running Pacer</string>
-    <string name="title_activity_main">Running Pacer</string>
-    <string name="package_name">com.mastercoder0912.runningpacer</string>
-    <string name="custom_url_scheme">com.mastercoder0912.runningpacer</string>
+    <string name="app_name">PIAF</string>
+    <string name="title_activity_main">PIAF</string>
+    <string name="package_name">com.mastercoder0912.piaf</string>
+    <string name="custom_url_scheme">com.mastercoder0912.piaf</string>
 </resources>

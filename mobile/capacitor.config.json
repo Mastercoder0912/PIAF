@@ -1,6 +1,6 @@
 {
-  "appId": "com.mastercoder0912.runningpacer",
-  "appName": "Running Pacer",
+  "appId": "com.mastercoder0912.piaf",
+  "appName": "PIAF",
   "webDir": "../dist-native",
   "backgroundColor": "#f8fafc",
   "android": {

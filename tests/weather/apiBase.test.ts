@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { API_BASE, apiUrl, normalizeApiBase } from "../../src/weather/apiBase";
+import { API_BASE, IS_NATIVE_BUILD, apiUrl, normalizeApiBase } from "../../src/weather/apiBase";
 import { fetchWeather } from "../../src/weather/client";
 import { fetchForecast } from "../../src/weather/forecastClient";
 
@@ -28,6 +28,7 @@ describe("normalizeApiBase", () => {
 describe("apiUrl", () => {
   it("leaves requests relative on the website", () => {
     expect(API_BASE).toBe("");
+    expect(IS_NATIVE_BUILD).toBe(false);
     expect(apiUrl("/api/weather")).toBe("/api/weather");
   });
 
